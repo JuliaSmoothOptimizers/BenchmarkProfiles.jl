@@ -2,7 +2,6 @@ module BenchmarkProfiles
 
 using LaTeXStrings
 import NaNMath
-using Requires
 using Printf
 
 export performance_ratios, performance_profile, performance_profile_data, export_performance_profile
@@ -75,7 +74,5 @@ function powertick(s::LaTeXString)
   end
   return s
 end
-
-include("requires.jl")
 
 end

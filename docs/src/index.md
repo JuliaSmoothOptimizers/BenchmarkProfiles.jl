@@ -65,7 +65,7 @@ The user should import one of the supported backends before calling one of the p
 
 ## Adding a New Backend
 
-In order to add a new backend, there are two steps:
+In order to add a new backend, there are three steps:
 
 - Edit `src/BenchmarkProfiles.jl` to define the backend and make it available:
 
@@ -74,43 +74,59 @@ struct SomeNewPlotBackend <: AbstractBackend end
 const bp_backends = [:PlotsBackend, :UnicodePlotsBackend, :SomeNewPlotBackend]
 ```
 
-- Edit `src/requires.jl` to define how to produce the plot from the data:
+- Add a package extension `ext/BenchmarkProfilesSomeNewPlotExt.jl` that defines how to produce the plot from the data:
 
 ```julia
-@require SomeNewPlot = "91a5bcdd-55d7-5caf-9e0b-520d859cae80" begin
-  function performance_profile_plot(
-    ::SomeNewPlotBackend,
-    x_plot,
-    y_plot,
-    max_ratio,
-    xlabel,
-    ylabel,
-    labels,
-    title,
-    logscale;
-    kwargs...,
-  )
-    #
-    # now produce the plot and return the plot object
-    #
-  end
+module BenchmarkProfilesSomeNewPlotExt
 
-  function data_profile_plot(
-    ::SomeNewPlotBackend,
-    T,
-    xs,
-    max_data,
-    xlabel,
-    ylabel,
-    labels,
-    title;
-    kwargs...,
-  )
-    #
-    # do the same here
-    #
-  end
+using BenchmarkProfiles
+import BenchmarkProfiles: SomeNewPlotBackend, performance_profile_plot, data_profile_plot
+import SomeNewPlot
+
+function performance_profile_plot(
+  ::SomeNewPlotBackend,
+  x_plot,
+  y_plot,
+  max_ratio,
+  xlabel,
+  ylabel,
+  labels,
+  title,
+  logscale;
+  kwargs...,
+)
+  #
+  # now produce the plot and return the plot object
+  #
 end
+
+function data_profile_plot(
+  ::SomeNewPlotBackend,
+  T,
+  xs,
+  max_data,
+  xlabel,
+  ylabel,
+  labels,
+  title;
+  kwargs...,
+)
+  #
+  # do the same here
+  #
+end
+
+end
+```
+
+- Register the extension in `Project.toml`:
+
+```toml
+[weakdeps]
+SomeNewPlot = "<uuid of SomeNewPlot>"
+
+[extensions]
+BenchmarkProfilesSomeNewPlotExt = "SomeNewPlot"
 ```
 
 ## References
