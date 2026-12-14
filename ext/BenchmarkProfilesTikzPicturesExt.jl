@@ -1,3 +1,9 @@
+module BenchmarkProfilesTikzPicturesExt
+
+using BenchmarkProfiles
+import BenchmarkProfiles: export_performance_profile_tikz, performance_profile_axis_labels
+import TikzPictures
+
 """
     function export_performance_profile_tikz(T, filename; kwargs...)
 
@@ -178,4 +184,6 @@ function export_performance_profile_tikz(
   raw_code = String(take!(io))
   tp = TikzPictures.TikzPicture(raw_code)
   TikzPictures.save(file_type(filename), tp)
+end
+
 end
