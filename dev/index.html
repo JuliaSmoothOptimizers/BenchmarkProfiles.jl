@@ -7,38 +7,48 @@ julia&gt; using Plots
 julia&gt; performance_profile(PlotsBackend(), T, [&quot;Solver 1&quot;, &quot;Solver 2&quot;, &quot;Solver 3&quot;], title=&quot;Celebrity Deathmatch&quot;)  # Success!</code></pre><p><img src="assets/random_profile.png" alt="Performance Profile"/></p><h2 id="Colors-and-line-styles"><a class="docs-heading-anchor" href="#Colors-and-line-styles">Colors and line styles</a><a id="Colors-and-line-styles-1"></a><a class="docs-heading-anchor-permalink" href="#Colors-and-line-styles" title="Permalink"></a></h2><p>Keyword arguments that the functions don&#39;t use themselves are passed on to the backend. With Plots.jl, each solver is drawn by a separate call to <code>plot!</code> with the same keyword arguments, so <code>color = :red</code>, or even <code>color = [:red :blue :green]</code>, colors every line red. To give each solver its own color, set the <code>palette</code>, whose colors the lines take in turn:</p><pre><code class="language-julia">julia&gt; using BenchmarkProfiles, Plots
 julia&gt; T = 10 * rand(25, 3);  # 25 problems, 3 solvers
 julia&gt; performance_profile(PlotsBackend(), T, [&quot;Solver 1&quot;, &quot;Solver 2&quot;, &quot;Solver 3&quot;],
-                           palette = [:black, :red, :blue], linestyles = [:solid, :dash, :dot])</code></pre><p><code>palette</code> also accepts the name of a color scheme, such as <code>palette = :tab10</code>, and works the same way for <code>data_profile</code>. <code>linestyles</code>, specific to <code>performance_profile</code> with <code>PlotsBackend</code>, gives each solver its own line style.</p><h2 id="Supported-Backends"><a class="docs-heading-anchor" href="#Supported-Backends">Supported Backends</a><a id="Supported-Backends-1"></a><a class="docs-heading-anchor-permalink" href="#Supported-Backends" title="Permalink"></a></h2><p>Currently supported backends are:</p><ul><li><a href="https://github.com/JuliaPlots/Plots.jl">Plots.jl</a>;</li><li><a href="https://github.com/JuliaPlots/UnicodePlots.jl">UnicodePlots.jl</a>;</li><li><a href="https://github.com/KristofferC/PGFPlotsX.jl">PGFPlotsX.jl</a>.</li></ul><p>Backends are treated as optional dependencies, but one is required to produce a plot. The user should import one of the supported backends before calling one of the plotting functions.</p><h2 id="Adding-a-New-Backend"><a class="docs-heading-anchor" href="#Adding-a-New-Backend">Adding a New Backend</a><a id="Adding-a-New-Backend-1"></a><a class="docs-heading-anchor-permalink" href="#Adding-a-New-Backend" title="Permalink"></a></h2><p>In order to add a new backend, there are two steps:</p><ul><li>Edit <code>src/BenchmarkProfiles.jl</code> to define the backend and make it available:</li></ul><pre><code class="language-julia">struct SomeNewPlotBackend &lt;: AbstractBackend end
-const bp_backends = [:PlotsBackend, :UnicodePlotsBackend, :SomeNewPlotBackend]</code></pre><ul><li>Edit <code>src/requires.jl</code> to define how to produce the plot from the data:</li></ul><pre><code class="language-julia">@require SomeNewPlot = &quot;91a5bcdd-55d7-5caf-9e0b-520d859cae80&quot; begin
-  function performance_profile_plot(
-    ::SomeNewPlotBackend,
-    x_plot,
-    y_plot,
-    max_ratio,
-    xlabel,
-    ylabel,
-    labels,
-    title,
-    logscale;
-    kwargs...,
-  )
-    #
-    # now produce the plot and return the plot object
-    #
-  end
+                           palette = [:black, :red, :blue], linestyles = [:solid, :dash, :dot])</code></pre><p><code>palette</code> also accepts the name of a color scheme, such as <code>palette = :tab10</code>, and works the same way for <code>data_profile</code>. <code>linestyles</code>, specific to <code>performance_profile</code> with <code>PlotsBackend</code>, gives each solver its own line style.</p><h2 id="Supported-Backends"><a class="docs-heading-anchor" href="#Supported-Backends">Supported Backends</a><a id="Supported-Backends-1"></a><a class="docs-heading-anchor-permalink" href="#Supported-Backends" title="Permalink"></a></h2><p>Currently supported backends are:</p><ul><li><a href="https://github.com/JuliaPlots/Plots.jl">Plots.jl</a>;</li><li><a href="https://github.com/JuliaPlots/UnicodePlots.jl">UnicodePlots.jl</a>;</li><li><a href="https://github.com/KristofferC/PGFPlotsX.jl">PGFPlotsX.jl</a>.</li></ul><p>Backends are treated as optional dependencies, but one is required to produce a plot. The user should import one of the supported backends before calling one of the plotting functions.</p><h2 id="Adding-a-New-Backend"><a class="docs-heading-anchor" href="#Adding-a-New-Backend">Adding a New Backend</a><a id="Adding-a-New-Backend-1"></a><a class="docs-heading-anchor-permalink" href="#Adding-a-New-Backend" title="Permalink"></a></h2><p>In order to add a new backend, there are three steps:</p><ul><li>Edit <code>src/BenchmarkProfiles.jl</code> to define the backend and make it available:</li></ul><pre><code class="language-julia">struct SomeNewPlotBackend &lt;: AbstractBackend end
+const bp_backends = [:PlotsBackend, :UnicodePlotsBackend, :SomeNewPlotBackend]</code></pre><ul><li>Add a package extension <code>ext/BenchmarkProfilesSomeNewPlotExt.jl</code> that defines how to produce the plot from the data:</li></ul><pre><code class="language-julia">module BenchmarkProfilesSomeNewPlotExt
 
-  function data_profile_plot(
-    ::SomeNewPlotBackend,
-    T,
-    xs,
-    max_data,
-    xlabel,
-    ylabel,
-    labels,
-    title;
-    kwargs...,
-  )
-    #
-    # do the same here
-    #
-  end
-end</code></pre><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>A. L. Tits and Y. Yang, <em>Globally convergent algorithms for robust pole assignment by state feedback</em>, IEEE Transactions on Automatic Control, 41(10), pages 1432&amp;ndash;1452, 1996. DOI <a href="https://dx.doi.org/10.1109/9.539425">10.1109/9.539425</a>.</li><li>E. Dolan and J. Moré, <em>Benchmarking Optimization Software with Performance Profiles</em>, Mathematical Programming 91, pages 201&amp;ndash;213, 2002. DOI <a href="https://dx.doi.org/10.1007/s101070100263">10.1007/s101070100263</a>.</li><li>J. J. Moré and S. M. Wild, <em>Benchmarking Derivative-Free Optimization Algorithms</em>, SIAM Journal on Optimization, 20(1), pages 172&amp;ndash;191, 2009. DOI <a href="https://dx.doi.org/10.1137/080724083">10.1137/080724083</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="tutorial/">Tutorial »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> on <span class="colophon-date" title="Thursday 10 December 2026 19:53">Thursday 10 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
+using BenchmarkProfiles
+import BenchmarkProfiles: SomeNewPlotBackend, performance_profile_plot, data_profile_plot
+import SomeNewPlot
+
+function performance_profile_plot(
+  ::SomeNewPlotBackend,
+  x_plot,
+  y_plot,
+  max_ratio,
+  xlabel,
+  ylabel,
+  labels,
+  title,
+  logscale;
+  kwargs...,
+)
+  #
+  # now produce the plot and return the plot object
+  #
+end
+
+function data_profile_plot(
+  ::SomeNewPlotBackend,
+  T,
+  xs,
+  max_data,
+  xlabel,
+  ylabel,
+  labels,
+  title;
+  kwargs...,
+)
+  #
+  # do the same here
+  #
+end
+
+end</code></pre><ul><li>Register the extension in <code>Project.toml</code>:</li></ul><pre><code class="language-toml">[weakdeps]
+SomeNewPlot = &quot;&lt;uuid of SomeNewPlot&gt;&quot;
+
+[extensions]
+BenchmarkProfilesSomeNewPlotExt = &quot;SomeNewPlot&quot;</code></pre><h2 id="References"><a class="docs-heading-anchor" href="#References">References</a><a id="References-1"></a><a class="docs-heading-anchor-permalink" href="#References" title="Permalink"></a></h2><ul><li>A. L. Tits and Y. Yang, <em>Globally convergent algorithms for robust pole assignment by state feedback</em>, IEEE Transactions on Automatic Control, 41(10), pages 1432&amp;ndash;1452, 1996. DOI <a href="https://dx.doi.org/10.1109/9.539425">10.1109/9.539425</a>.</li><li>E. Dolan and J. Moré, <em>Benchmarking Optimization Software with Performance Profiles</em>, Mathematical Programming 91, pages 201&amp;ndash;213, 2002. DOI <a href="https://dx.doi.org/10.1007/s101070100263">10.1007/s101070100263</a>.</li><li>J. J. Moré and S. M. Wild, <em>Benchmarking Derivative-Free Optimization Algorithms</em>, SIAM Journal on Optimization, 20(1), pages 172&amp;ndash;191, 2009. DOI <a href="https://dx.doi.org/10.1137/080724083">10.1137/080724083</a>.</li></ul></article><nav class="docs-footer"><a class="docs-footer-nextpage" href="tutorial/">Tutorial »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> on <span class="colophon-date" title="Monday 14 December 2026 18:54">Monday 14 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
