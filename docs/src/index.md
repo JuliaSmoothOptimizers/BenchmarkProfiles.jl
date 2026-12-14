@@ -80,7 +80,7 @@ const bp_backends = [:PlotsBackend, :UnicodePlotsBackend, :SomeNewPlotBackend]
 module BenchmarkProfilesSomeNewPlotExt
 
 using BenchmarkProfiles
-import BenchmarkProfiles: performance_profile_plot, data_profile_plot
+import BenchmarkProfiles: SomeNewPlotBackend, performance_profile_plot, data_profile_plot
 import SomeNewPlot
 
 function performance_profile_plot(
